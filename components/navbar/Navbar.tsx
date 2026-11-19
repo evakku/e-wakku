@@ -86,7 +86,7 @@ export default function Navbar({
         {/* ── CENTER — Desktop navigation (Absolutely centered) ────── */}
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 hidden md:block">
           <nav aria-label="Main navigation">
-            <ul role="list" className="flex items-center gap-8">
+            <ul role="list" className="flex items-center gap-6 lg:gap-8">
               {links.map((link) => (
                 <li key={link.href} role="none">
                   <NavItem

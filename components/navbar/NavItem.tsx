@@ -43,7 +43,10 @@ export default function NavItem({
           "focus-visible:ring-offset-2 rounded-sm",
         ].join(" ")}
       >
-        <span className="relative">{label}</span>
+        <span className="relative">
+          {label}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </span>
 
         {/* Hover underline */}
         <motion.span

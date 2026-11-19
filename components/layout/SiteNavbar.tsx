@@ -8,7 +8,7 @@ import { UserCircle } from "lucide-react";
 import logo from "@/src/assets/logo.png";
 import { Suspense } from "react";
 import { useNavigationLoading } from "@/components/navigation/NavigationLoadingContext";
-import { EXTERNAL_BLOG_URL } from "@/lib/constants/navigation";
+import { EXTERNAL_BLOG_URL, EXTERNAL_PODCAST_URL } from "@/lib/constants/navigation";
 import type { NavLink } from "@/components/navbar/types";
 
 /**
@@ -28,6 +28,7 @@ const NAV_LINKS: readonly NavLink[] = [
   { label: "About", href: "/about" },
   { label: "All Issues", href: "/allIssues" },
   { label: "Blog", href: EXTERNAL_BLOG_URL, external: true },
+  { label: "Podcast", href: EXTERNAL_PODCAST_URL, external: true },
   { label: "Contact", href: "/contact" },
 ] as const;
 

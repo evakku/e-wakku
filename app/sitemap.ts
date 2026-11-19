@@ -7,8 +7,9 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
  * Includes all published issue pages and replaces /archive with /allIssues.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl =
-        process.env.NEXT_PUBLIC_SITE_URL || "https://e-wakku.com";
+    const baseUrl = (
+        process.env.NEXT_PUBLIC_SITE_URL || "https://e-wakku.com"
+    ).replace(/\/+$/, "");
 
     const staticRoutes: MetadataRoute.Sitemap = [
         {

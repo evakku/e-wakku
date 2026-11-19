@@ -115,7 +115,10 @@ export default function MobileMenu({
                           aria-hidden="true"
                           className="inline-block w-1.5 h-1.5 mr-2.5 shrink-0 rounded-full bg-transparent"
                         />
-                        <span>{link.label}</span>
+                        <span>
+                          {link.label}
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </span>
                       </div>
                     </a>
                   ) : (
