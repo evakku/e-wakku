@@ -45,9 +45,6 @@ export default async function HomePage() {
     );
   }
 
-  // Get up to 3 published issues for the centered 3-card home grid
-  const recentIssues = allPublished.length >= 3 ? allPublished.slice(0, 3) : allPublished;
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Periodical",
@@ -80,12 +77,12 @@ export default async function HomePage() {
           </Container>
         </Section>
 
-        {/* Section 2: ISSUES (Centered 3-Card Grid with Generous Footer Spacing) */}
-        {recentIssues.length > 0 && (
+        {/* Section 2: ISSUES (Featured & by Year) */}
+        {allPublished.length > 0 && (
           <Section variant="large" bg="transparent" className="py-16 sm:py-24 lg:py-32">
             <Container size="lg">
               <IssueArchiveGrid
-                issues={recentIssues.map(toMagazineIssue)}
+                issues={allPublished.map(toMagazineIssue)}
                 title="ISSUES"
                 viewAllPlacement="header"
               />

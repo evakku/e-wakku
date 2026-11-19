@@ -28,6 +28,8 @@ export function toMagazineIssue(row: SupabaseIssueRow): MagazineIssue {
     pdfUrl: row.pdf_url,
     slug: row.id,
     publishedDate: row.published_at ?? row.created_at,
+    year: row.year,
+    downloads: row.downloads ?? 0,
   };
 }
 
