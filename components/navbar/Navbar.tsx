@@ -78,7 +78,7 @@ export default function Navbar({
           href="/"
           onClick={(e) => handleLinkClick(e, "/")}
           aria-label="Go to homepage"
-          className="shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[#059669] focus-visible:ring-offset-2 rounded-sm"
+          className="shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[#047857] focus-visible:ring-offset-2 rounded-sm"
         >
           {logo}
         </Link>
@@ -88,7 +88,7 @@ export default function Navbar({
           <nav aria-label="Main navigation">
             <ul role="list" className="flex items-center gap-6 lg:gap-8">
               {links.map((link) => (
-                <li key={link.href} role="none">
+                <li key={link.href}>
                   <NavItem
                     label={link.label}
                     href={link.href}
@@ -123,11 +123,11 @@ export default function Navbar({
                 "border border-[#E2E8F0]",
                 "transition-colors duration-300 ease-in-out",
                 "hover:bg-[#F8FAFC]",
-                "outline-none focus-visible:ring-2 focus-visible:ring-[#059669]",
+                "outline-none focus-visible:ring-2 focus-visible:ring-[#047857]",
                 "focus-visible:ring-offset-2",
                 "text-[#334155]",
                 isProfilePending
-                  ? "bg-[#F0FDF4] border-[#059669]/30 text-[#059669] cursor-wait opacity-90"
+                  ? "bg-[#F0FDF4] border-[#047857]/30 text-[#047857] cursor-wait opacity-90"
                   : "",
               ].join(" ")}
             >
@@ -156,7 +156,7 @@ export default function Navbar({
               "w-9 h-9 rounded-md",
               "transition-colors duration-300 ease-in-out",
               "hover:bg-[#F8FAFC]",
-              "outline-none focus-visible:ring-2 focus-visible:ring-[#059669]",
+              "outline-none focus-visible:ring-2 focus-visible:ring-[#047857]",
               "focus-visible:ring-offset-2",
             ].join(" ")}
           >

@@ -92,7 +92,6 @@ export default function MobileMenu({
                 <motion.li
                   key={link.href}
                   variants={itemVariants}
-                  role="none"
                 >
                   {isExternal ? (
                     <a
@@ -104,9 +103,9 @@ export default function MobileMenu({
                         "flex items-center justify-between w-full px-3 py-3",
                         "text-sm font-normal rounded-md",
                         "transition-colors duration-200 ease-in-out",
-                        "outline-none focus-visible:ring-2 focus-visible:ring-[#059669]",
+                        "outline-none focus-visible:ring-2 focus-visible:ring-[#047857]",
                         "focus-visible:ring-inset",
-                        "text-[#334155] hover:text-[#059669] hover:bg-[#F8FAFC]",
+                        "text-[#334155] hover:text-[#047857] hover:bg-[#F8FAFC]",
                       ].join(" ")}
                     >
                       <div className="flex items-center">
@@ -141,13 +140,13 @@ export default function MobileMenu({
                         "flex items-center justify-between w-full px-3 py-3",
                         "text-sm font-normal rounded-md",
                         "transition-colors duration-200 ease-in-out",
-                        "outline-none focus-visible:ring-2 focus-visible:ring-[#059669]",
+                        "outline-none focus-visible:ring-2 focus-visible:ring-[#047857]",
                         "focus-visible:ring-inset",
                         isActive
-                          ? "text-[#059669] bg-[#059669]/5 font-medium"
+                          ? "text-[#047857] bg-[#047857]/5 font-medium"
                           : isPending
-                            ? "text-[#059669] bg-[#059669]/5 font-medium"
-                            : "text-[#334155] hover:text-[#059669] hover:bg-[#F8FAFC]",
+                            ? "text-[#047857] bg-[#047857]/5 font-medium"
+                            : "text-[#334155] hover:text-[#047857] hover:bg-[#F8FAFC]",
                       ].join(" ")}
                     >
                       <div className="flex items-center">
@@ -173,7 +172,7 @@ export default function MobileMenu({
 
                       {/* Inline spinner for pending state */}
                       {isPending && (
-                        <span className="flex items-center text-[#059669] shrink-0" aria-hidden="true">
+                        <span className="flex items-center text-[#047857] shrink-0" aria-hidden="true">
                           <Spinner size="xs" color="emerald" />
                         </span>
                       )}

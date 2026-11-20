@@ -104,7 +104,7 @@ export default function HomeHero({ issue }: HomeHeroProps) {
               disabled={isDownloading}
               onClick={handleDownload}
               className="w-full sm:w-auto bg-accent text-white hover:bg-accent/90 border-0 flex items-center justify-center gap-2.5 h-12 shadow-sm font-medium transition-editorial px-6 rounded-md cursor-pointer disabled:opacity-50"
-              aria-label={`Download PDF of ${issue.title}`}
+              aria-label={isDownloading ? "Downloading..." : `Download Issue - ${issue.title}`}
             >
               {isDownloading ? (
                 <Loader2 className="size-4 shrink-0 animate-spin" />
@@ -120,7 +120,7 @@ export default function HomeHero({ issue }: HomeHeroProps) {
               variant="outline"
               size="lg"
               className="w-full sm:w-auto border-border hover:border-accent/30 hover:bg-muted text-foreground flex items-center justify-center gap-2.5 h-12 font-medium transition-editorial px-6 rounded-md cursor-pointer"
-              aria-label={`Read ${issue.title} online`}
+              aria-label={`Read Online - ${issue.title}`}
             >
               <BookOpen className="size-4 shrink-0 text-muted-foreground group-hover/button:text-accent" />
               Read Online

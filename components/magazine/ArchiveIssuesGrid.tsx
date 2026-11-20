@@ -156,7 +156,7 @@ export default function ArchiveIssuesGrid({
           </h2>
           <Link
             href={viewAllHref}
-            className="text-xs sm:text-sm font-semibold text-[#059669] hover:text-[#047857] transition-colors flex items-center gap-1.5 group focus-visible:ring-2 focus-visible:ring-[#059669] focus-visible:outline-none rounded cursor-pointer"
+            className="text-xs sm:text-sm font-semibold text-[#047857] hover:text-[#065f46] transition-colors flex items-center gap-1.5 group focus-visible:ring-2 focus-visible:ring-[#047857] focus-visible:outline-none rounded cursor-pointer"
           >
             <span>{viewAllLabel}</span>
             <ArrowRight
@@ -189,6 +189,9 @@ export default function ArchiveIssuesGrid({
 
   return (
     <div ref={gridRef} className="scroll-mt-28 flex flex-col w-full">
+      {/* Semantic h2 heading ensuring sequentially-descending heading hierarchy (h1 -> h2 -> h3) */}
+      <h2 className="sr-only">{title}</h2>
+
       {/* Header Bar with Filter Tabs & Result Count */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full border-b border-border/20 pb-3 mb-3">
         {/* Dynamic Year & Featured Filter Tabs */}
@@ -225,7 +228,7 @@ export default function ArchiveIssuesGrid({
         <div className="flex justify-end shrink-0 self-end sm:self-auto">
           <Link
             href={viewAllHref}
-            className="group inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-4 rounded-full border border-border/60 bg-white hover:bg-muted/80 text-foreground hover:text-[#059669] hover:border-[#059669]/30 text-xs sm:text-sm font-medium transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#059669] focus-visible:ring-offset-2 cursor-pointer shadow-xs active:translate-y-px"
+            className="group inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[36px] h-11 sm:h-9 px-4 rounded-full border border-border/60 bg-white hover:bg-muted/80 text-foreground hover:text-[#047857] hover:border-[#047857]/30 text-xs sm:text-sm font-medium transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#047857] focus-visible:ring-offset-2 cursor-pointer shadow-xs active:translate-y-px"
           >
             <span>{viewAllLabel}</span>
             <ArrowRight

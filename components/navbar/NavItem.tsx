@@ -37,9 +37,9 @@ export default function NavItem({
         onClick={onClick}
         className={[
           "relative inline-flex flex-col items-center py-1",
-          "text-sm font-normal text-[#334155] hover:text-[#059669]",
+          "text-sm font-normal text-[#334155] hover:text-[#047857]",
           "transition-colors duration-300 ease-in-out",
-          "outline-none focus-visible:ring-2 focus-visible:ring-[#059669]",
+          "outline-none focus-visible:ring-2 focus-visible:ring-[#047857]",
           "focus-visible:ring-offset-2 rounded-sm",
         ].join(" ")}
       >
@@ -51,7 +51,7 @@ export default function NavItem({
         {/* Hover underline */}
         <motion.span
           aria-hidden="true"
-          className="absolute bottom-0 left-0 right-0 h-px bg-[#059669] origin-left pointer-events-none"
+          className="absolute bottom-0 left-0 right-0 h-px bg-[#047857] origin-left pointer-events-none"
           initial={{ scaleX: 0 }}
           whileHover={{ scaleX: 1 }}
           transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] }}
@@ -71,13 +71,13 @@ export default function NavItem({
         "relative inline-flex flex-col items-center py-1",
         "text-sm",
         "transition-colors duration-300 ease-in-out",
-        "outline-none focus-visible:ring-2 focus-visible:ring-[#059669]",
+        "outline-none focus-visible:ring-2 focus-visible:ring-[#047857]",
         "focus-visible:ring-offset-2 rounded-sm",
         isActive
-          ? "text-[#059669] font-medium"
+          ? "text-[#047857] font-medium"
           : isPending
-            ? "text-[#059669] opacity-90 cursor-wait font-medium"
-            : "text-[#334155] hover:text-[#059669] font-normal",
+            ? "text-[#047857] opacity-90 cursor-wait font-medium"
+            : "text-[#334155] hover:text-[#047857] font-normal",
       ].join(" ")}
     >
       <span className="relative">
@@ -98,7 +98,7 @@ export default function NavItem({
       <motion.span
         aria-hidden="true"
         className={[
-          "absolute bottom-0 left-0 right-0 h-px bg-[#059669] origin-left pointer-events-none",
+          "absolute bottom-0 left-0 right-0 h-px bg-[#047857] origin-left pointer-events-none",
           isPending && !isActive ? "animate-pulse" : "",
         ].join(" ")}
         initial={false}
@@ -110,7 +110,7 @@ export default function NavItem({
       {!isActive && !isPending && (
         <motion.span
           aria-hidden="true"
-          className="absolute bottom-0 left-0 right-0 h-px bg-[#059669] origin-left pointer-events-none"
+          className="absolute bottom-0 left-0 right-0 h-px bg-[#047857] origin-left pointer-events-none"
           initial={{ scaleX: 0 }}
           whileHover={{ scaleX: 1 }}
           transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] }}
