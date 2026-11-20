@@ -1,4 +1,28 @@
-"use client";
+import type { Metadata } from "next";
+
+const pageTitle = "Terms of Use";
+const pageDescription =
+  "Review the terms and conditions for reading, downloading, and interacting with content on E-Wakku, the premier Malayalam digital publication platform.";
+
+export const metadata: Metadata = {
+  title: pageTitle,
+  description: pageDescription,
+  alternates: {
+    canonical: "/terms",
+  },
+  openGraph: {
+    title: `${pageTitle} | E-Wakku`,
+    description: pageDescription,
+    url: "/terms",
+    type: "website",
+    siteName: "E-Wakku",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${pageTitle} | E-Wakku`,
+    description: pageDescription,
+  },
+};
 
 export default function TermsOfUsePage() {
     return (

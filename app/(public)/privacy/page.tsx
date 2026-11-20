@@ -1,4 +1,28 @@
-"use client";
+import type { Metadata } from "next";
+
+const pageTitle = "Privacy Policy";
+const pageDescription =
+  "Learn how E-Wakku respects your privacy. Read our transparent privacy policy regarding content browsing, digital downloads, and data security standards.";
+
+export const metadata: Metadata = {
+  title: pageTitle,
+  description: pageDescription,
+  alternates: {
+    canonical: "/privacy",
+  },
+  openGraph: {
+    title: `${pageTitle} | E-Wakku`,
+    description: pageDescription,
+    url: "/privacy",
+    type: "website",
+    siteName: "E-Wakku",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${pageTitle} | E-Wakku`,
+    description: pageDescription,
+  },
+};
 
 export default function PrivacyPolicyPage() {
     return (

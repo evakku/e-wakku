@@ -31,16 +31,31 @@ const notoSerif = Noto_Serif({
   display: "swap",
 });
 
+const defaultDescription =
+  "E-Wakku is a premier Malayalam digital magazine. Read or download our latest issue online and explore our curated archive of past editions and literary works.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://e-wakku.com"),
   title: {
-    default: "E-Wakku",
+    default: "E-Wakku | Malayalam Digital Magazine",
     template: "%s | E-Wakku",
   },
-  description: "E-Wakku — a premium editorial experience",
+  description: defaultDescription,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
+    title: "E-Wakku | Malayalam Digital Magazine",
+    description: defaultDescription,
+    url: "/",
     siteName: "E-Wakku",
     type: "website",
+    locale: "ml_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "E-Wakku | Malayalam Digital Magazine",
+    description: defaultDescription,
   },
 };
 
