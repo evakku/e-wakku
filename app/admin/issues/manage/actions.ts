@@ -6,6 +6,10 @@ import { requireAdminAuth } from "@/lib/supabase/auth";
 import { removeIssueAnalytics } from "@/lib/analytics";
 import { validateCoverImageFile, validatePdfDocumentFile } from "@/lib/validation/file-upload";
 import { formatEditionName } from "@/lib/utils/edition";
+import {
+  processCoverImage,
+  generateCoverStoragePaths,
+} from "@/lib/utils/cover-optimizer";
 
 export type Issue = {
   id: string;
@@ -255,7 +259,11 @@ export async function deleteIssue(id: string): Promise<ActionResult> {
   if (issue?.cover_image_url) {
     const coverPath = extractStoragePath(issue.cover_image_url, "covers");
     if (coverPath) {
-      await supabase.storage.from("covers").remove([coverPath]);
+      const pathsToDelete = [coverPath];
+      if (coverPath.endsWith(".webp") && !coverPath.endsWith("-thumb.webp")) {
+        pathsToDelete.push(coverPath.replace(/\.webp$/, "-thumb.webp"));
+      }
+      await supabase.storage.from("covers").remove(pathsToDelete);
     }
   }
 
@@ -368,6 +376,7 @@ export async function updateIssue(
   }
 
   let newCoverPathToRollback: string | null = null;
+  let newCoverThumbPathToRollback: string | null = null;
   let newPdfPathToRollback: string | null = null;
   let oldCoverPathToDelete: string | null = null;
   let oldPdfPathToDelete: string | null = null;
@@ -379,12 +388,19 @@ export async function updateIssue(
     if (!coverValidation.valid) {
       return { error: coverValidation.error || "Invalid cover image." };
     }
-    const safeCoverName = sanitizeStorageFileName(coverImage.name);
-    const coverPath = `${crypto.randomUUID()}-${safeCoverName}`;
+
+    const rawCoverBytes = Buffer.from(await coverImage.arrayBuffer());
+    const processed = await processCoverImage(rawCoverBytes);
+
+    const { mainStoragePath, thumbStoragePath } = generateCoverStoragePaths(
+      parsed.data.title || coverImage.name
+    );
+
     const { error: coverErr } = await supabase.storage
       .from("covers")
-      .upload(coverPath, coverImage, {
-        contentType: coverImage.type || "image/png",
+      .upload(mainStoragePath, processed.main.buffer, {
+        contentType: "image/webp",
+        cacheControl: "public, max-age=31536000, immutable",
         upsert: false,
       });
 
@@ -392,10 +408,21 @@ export async function updateIssue(
       return { error: `Cover image upload failed: ${coverErr.message}` };
     }
 
-    newCoverPathToRollback = coverPath;
+    newCoverPathToRollback = mainStoragePath;
+
+    // Upload thumbnail alongside main
+    await supabase.storage
+      .from("covers")
+      .upload(thumbStoragePath, processed.thumbnail.buffer, {
+        contentType: "image/webp",
+        cacheControl: "public, max-age=31536000, immutable",
+        upsert: false,
+      });
+    newCoverThumbPathToRollback = thumbStoragePath;
+
     const { data: coverUrlData } = supabase.storage
       .from("covers")
-      .getPublicUrl(coverPath);
+      .getPublicUrl(mainStoragePath);
     updates.cover_image_url = coverUrlData.publicUrl;
 
     if (currentIssue.cover_image_url) {
@@ -411,6 +438,9 @@ export async function updateIssue(
       if (newCoverPathToRollback) {
         await supabase.storage.from("covers").remove([newCoverPathToRollback]);
       }
+      if (newCoverThumbPathToRollback) {
+        await supabase.storage.from("covers").remove([newCoverThumbPathToRollback]);
+      }
       return { error: pdfValidation.error || "Invalid PDF file." };
     }
     const safePdfName = sanitizeStorageFileName(pdfFile.name);
@@ -425,6 +455,9 @@ export async function updateIssue(
     if (pdfErr) {
       if (newCoverPathToRollback) {
         await supabase.storage.from("covers").remove([newCoverPathToRollback]);
+      }
+      if (newCoverThumbPathToRollback) {
+        await supabase.storage.from("covers").remove([newCoverThumbPathToRollback]);
       }
       return { error: `PDF upload failed: ${pdfErr.message}` };
     }
@@ -451,6 +484,9 @@ export async function updateIssue(
     if (newCoverPathToRollback) {
       await supabase.storage.from("covers").remove([newCoverPathToRollback]);
     }
+    if (newCoverThumbPathToRollback) {
+      await supabase.storage.from("covers").remove([newCoverThumbPathToRollback]);
+    }
     if (newPdfPathToRollback) {
       await supabase.storage.from("issue-pdfs").remove([newPdfPathToRollback]);
     }
@@ -469,7 +505,11 @@ export async function updateIssue(
 
   // Clean up old files only after database write succeeds
   if (oldCoverPathToDelete) {
-    await supabase.storage.from("covers").remove([oldCoverPathToDelete]);
+    const pathsToRemove = [oldCoverPathToDelete];
+    if (oldCoverPathToDelete.endsWith(".webp") && !oldCoverPathToDelete.endsWith("-thumb.webp")) {
+      pathsToRemove.push(oldCoverPathToDelete.replace(/\.webp$/, "-thumb.webp"));
+    }
+    await supabase.storage.from("covers").remove(pathsToRemove);
   }
   if (oldPdfPathToDelete) {
     await supabase.storage.from("issue-pdfs").remove([oldPdfPathToDelete]);

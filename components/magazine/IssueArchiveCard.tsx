@@ -15,6 +15,7 @@ interface IssueArchiveCardProps {
   issue: Issue;
   className?: string;
   from?: "home" | "archive";
+  priority?: boolean;
 }
 
 function formatMonthYear(issue: Issue): string | null {
@@ -35,11 +36,21 @@ function formatMonthYear(issue: Issue): string | null {
   return null;
 }
 
-export default function IssueArchiveCard({ issue, className, from }: IssueArchiveCardProps) {
+export default function IssueArchiveCard({
+  issue,
+  className,
+  from,
+  priority = false,
+}: IssueArchiveCardProps) {
   const shouldReduceMotion = useReducedMotion() ?? false;
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
-  const imageUrl = getImageUrl(issue.coverImage);
+  const baseImageUrl = getImageUrl(issue.coverImage);
+  const thumbUrl =
+    baseImageUrl.endsWith(".webp") && !baseImageUrl.endsWith("-thumb.webp")
+      ? baseImageUrl.replace(/\.webp$/, "-thumb.webp")
+      : baseImageUrl;
+  const [currentImgUrl, setCurrentImgUrl] = useState(thumbUrl);
   const slugStr = typeof issue.slug === "string" ? issue.slug : issue.slug?.current || issue._id || "";
   const dateStr = formatMonthYear(issue);
   const issueHref = from ? `/issue/${slugStr}?from=${from}` : `/issue/${slugStr}`;
@@ -61,7 +72,7 @@ export default function IssueArchiveCard({ issue, className, from }: IssueArchiv
               !shouldReduceMotion ? "group-hover:scale-[1.06] group-focus-visible:scale-[1.06]" : ""
             }`}
           >
-            {imageUrl && !imageError ? (
+            {currentImgUrl && !imageError ? (
               <>
                 {!imageLoaded && (
                   <div
@@ -70,12 +81,19 @@ export default function IssueArchiveCard({ issue, className, from }: IssueArchiv
                   />
                 )}
                 <Image
-                  src={imageUrl}
+                  src={currentImgUrl}
                   alt={`Cover of ${issue.title}`}
                   fill
+                  priority={priority}
                   sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 280px"
                   onLoad={() => setImageLoaded(true)}
-                  onError={() => setImageError(true)}
+                  onError={() => {
+                    if (currentImgUrl !== baseImageUrl) {
+                      setCurrentImgUrl(baseImageUrl);
+                    } else {
+                      setImageError(true);
+                    }
+                  }}
                   className={`object-contain object-center transition-opacity duration-300 ${
                     imageLoaded ? "opacity-100" : "opacity-0"
                   }`}

@@ -262,11 +262,12 @@ export default function ArchiveIssuesGrid({
               isPageLoading ? "opacity-40" : "opacity-100",
             ].join(" ")}
           >
-            {paginatedIssues.map((issue) => (
+            {paginatedIssues.map((issue, index) => (
               <IssueArchiveCard
                 key={issue._id}
                 issue={issue}
                 from={issueSource}
+                priority={index === 0}
                 className="w-full max-w-[330px] sm:max-w-none mx-auto h-full"
               />
             ))}

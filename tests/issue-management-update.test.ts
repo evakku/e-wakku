@@ -21,6 +21,11 @@ const mockDbSingle = vi.fn();
 let mockAuthorized = true;
 const mockAuthError = "Unauthorized: Valid admin authentication session required.";
 
+const valid1x1Png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64"
+);
+
 vi.mock("@/lib/supabase/auth", () => ({
   requireAdminAuth: vi.fn(async () => {
     if (!mockAuthorized) {
@@ -148,7 +153,7 @@ describe("Issue Management & Update Workflow (SEC-Update)", () => {
 
     it("rolls back newly uploaded cover if database update fails", async () => {
       const validPng = new File(
-        [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0])],
+        [valid1x1Png],
         "new-cover.png",
         { type: "image/png" }
       );
@@ -170,7 +175,7 @@ describe("Issue Management & Update Workflow (SEC-Update)", () => {
       // Newly uploaded file should be removed to avoid orphan
       expect(mockStorageRemove).toHaveBeenCalledWith(
         "covers",
-        expect.arrayContaining([expect.stringContaining("new-cover.png")])
+        expect.arrayContaining([expect.stringContaining("updated_title.webp")])
       );
       // Old cover must NOT have been removed since DB write failed
       expect(mockStorageRemove).not.toHaveBeenCalledWith(
@@ -181,7 +186,7 @@ describe("Issue Management & Update Workflow (SEC-Update)", () => {
 
     it("cleans up old files only after database write succeeds", async () => {
       const validPng = new File(
-        [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0])],
+        [valid1x1Png],
         "replacement-cover.png",
         { type: "image/png" }
       );
