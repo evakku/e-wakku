@@ -9,15 +9,28 @@ export const revalidate = 0;
 // Dynamic metadata generation for SEO
 export async function generateMetadata(): Promise<Metadata> {
   const contactData = getContactPage();
+  const description =
+    contactData.contactDescription && contactData.contactDescription.length >= 120
+      ? contactData.contactDescription
+      : "Connect with the E-Wakku editorial team for inquiries, literary contributions, feedback, and digital publishing collaborations. We would love to hear from you.";
 
   return {
     title: "Contact",
-    description: contactData.contactDescription || "Get in touch with the E-Wakku editorial team.",
+    description,
+    alternates: {
+      canonical: "/contact",
+    },
     openGraph: {
       title: "Contact | E-Wakku",
-      description: contactData.contactDescription || "Get in touch with the E-Wakku editorial team.",
+      description,
+      url: "/contact",
       type: "website",
       siteName: "E-Wakku",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Contact | E-Wakku",
+      description,
     },
   };
 }

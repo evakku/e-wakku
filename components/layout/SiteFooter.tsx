@@ -2,7 +2,7 @@
 
 import Footer from "@/components/footer/Footer";
 import type { ReactNode } from "react";
-import { EXTERNAL_BLOG_URL } from "@/lib/constants/navigation";
+import { ALL_ISSUES_PATH, EXTERNAL_BLOG_URL } from "@/lib/constants/navigation";
 import type { FooterLink } from "@/components/footer/types";
 
 /**
@@ -16,7 +16,7 @@ import type { FooterLink } from "@/components/footer/types";
 const FOOTER_LINKS: readonly FooterLink[] = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Service", href: "/terms" },
-  { label: "All Issues", href: "/allIssues" },
+  { label: "All Issues", href: ALL_ISSUES_PATH },
   { label: "Blog", href: EXTERNAL_BLOG_URL, external: true },
 ] as const;
 

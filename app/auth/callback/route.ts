@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
   const errorDescription = searchParams.get("error_description");
 
   // Determine trusted origin using request.nextUrl.origin or configured site URL
-  const trustedOrigin = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
+  const trustedOrigin = (process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin).replace(/\/+$/, "");
 
   if (error || errorDescription) {
     const errorMsg = errorDescription || error || "Authentication failed";

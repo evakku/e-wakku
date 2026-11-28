@@ -18,6 +18,11 @@ const mockDbMaybeSingle = vi.fn();
 let mockAuthorized = true;
 const mockAuthError = "Unauthorized: Valid admin authentication session required.";
 
+const valid1x1Png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64"
+);
+
 vi.mock("@/lib/supabase/auth", () => ({
   requireAdminAuth: vi.fn(async () => {
     if (!mockAuthorized) {
@@ -68,8 +73,7 @@ describe("Issue Upload Server Action Workflow (SEC-Upload)", () => {
     mockStorageUpload.mockResolvedValue({ data: { path: "mock-path" }, error: null });
     mockStorageDownload.mockImplementation(async (bucket: string) => {
       if (bucket === "covers") {
-        const header = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
-        return { data: new Blob([header]), error: null };
+        return { data: new Blob([valid1x1Png]), error: null };
       } else {
         const header = new TextEncoder().encode("%PDF-1.7\nSample");
         return { data: new Blob([header]), error: null };
@@ -151,7 +155,7 @@ describe("Issue Upload Server Action Workflow (SEC-Upload)", () => {
           year: 2026,
           is_draft: true,
           published_at: null, // Drafts must have null published_at
-          cover_image_url: "https://mock.supabase.co/storage/v1/object/public/covers/cover-123.png",
+          cover_image_url: expect.stringMatching(/^https:\/\/mock\.supabase\.co\/storage\/v1\/object\/public\/covers\/.*\.webp$/),
           pdf_url: "https://mock.supabase.co/storage/v1/object/public/issue-pdfs/doc-123.pdf",
         })
       );
@@ -184,8 +188,7 @@ describe("Issue Upload Server Action Workflow (SEC-Upload)", () => {
       // Mock storage download returning an oversized blob for PDF
       mockStorageDownload.mockImplementation(async (bucket: string) => {
         if (bucket === "covers") {
-          const header = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
-          return { data: new Blob([header]), error: null };
+          return { data: new Blob([valid1x1Png]), error: null };
         } else {
           // Oversized PDF > 7.5 MiB
           const fakeBytes = new Uint8Array(MAX_FILE_SIZE_BYTES + 100);
@@ -217,8 +220,7 @@ describe("Issue Upload Server Action Workflow (SEC-Upload)", () => {
     it("rejects if storage PDF has invalid header bytes and cleans up files", async () => {
       mockStorageDownload.mockImplementation(async (bucket: string) => {
         if (bucket === "covers") {
-          const header = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
-          return { data: new Blob([header]), error: null };
+          return { data: new Blob([valid1x1Png]), error: null };
         } else {
           // Fake PDF with HTML content
           const fakeBytes = new TextEncoder().encode("<html>Fake PDF</html>");
@@ -265,7 +267,7 @@ describe("Issue Upload Server Action Workflow (SEC-Upload)", () => {
       const result = await createIssue({}, formData);
       expect(result.error).toContain("Failed to save issue: Database connection timeout");
 
-      // Verify rollback called for both uploaded assets
+      // Verify staging raw cover was removed and rollback called for newly uploaded assets
       expect(mockStorageRemove).toHaveBeenCalledWith(["cover-rollback.png"]);
       expect(mockStorageRemove).toHaveBeenCalledWith(["doc-rollback.pdf"]);
     });
@@ -273,8 +275,11 @@ describe("Issue Upload Server Action Workflow (SEC-Upload)", () => {
 
   describe("FormData File Upload Fallback Path", () => {
     it("validates FormData files, uploads to storage, and persists issue", async () => {
-      const pngHeader = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
-      const coverFile = new File([pngHeader], "valid_cover.png", { type: "image/png" });
+      const valid1x1Png = Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "base64"
+      );
+      const coverFile = new File([valid1x1Png], "valid_cover.png", { type: "image/png" });
 
       const pdfHeader = new TextEncoder().encode("%PDF-1.7\nSample");
       const pdfFile = new File([pdfHeader], "valid_doc.pdf", { type: "application/pdf" });
@@ -290,7 +295,8 @@ describe("Issue Upload Server Action Workflow (SEC-Upload)", () => {
 
       const result = await createIssue({}, formData);
       expect(result.success).toBe(true);
-      expect(mockStorageUpload).toHaveBeenCalledTimes(2);
+      // Uploads main WebP cover, thumbnail WebP cover, and PDF document
+      expect(mockStorageUpload).toHaveBeenCalledTimes(3);
       expect(mockDbInsert).toHaveBeenCalled();
     });
 

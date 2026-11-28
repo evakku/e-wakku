@@ -9,9 +9,28 @@ import { toMagazineIssue } from "@/lib/queries/issue-adapter";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+const pageTitle = "All Issues";
+const pageDescription =
+  "Explore every published edition of E-Wakku digital magazine. Browse covers, read online, and download complete PDF archives of our Malayalam monthly issues.";
+
 export const metadata: Metadata = {
-  title: "All Issues",
-  description: "Browse every published issue of E-Wakku — covers, editions, and full digital archives.",
+  title: pageTitle,
+  description: pageDescription,
+  alternates: {
+    canonical: "/allIssues",
+  },
+  openGraph: {
+    title: `${pageTitle} | E-Wakku`,
+    description: pageDescription,
+    url: "/allIssues",
+    type: "website",
+    siteName: "E-Wakku",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${pageTitle} | E-Wakku`,
+    description: pageDescription,
+  },
 };
 
 export default async function AllIssuesPage() {

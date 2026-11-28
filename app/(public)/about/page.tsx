@@ -26,16 +26,20 @@ export async function generateMetadata(): Promise<Metadata> {
     ? getImageUrl(latestIssue.cover_image_url)
     : undefined;
 
-  const pageTitle = "About E-Wakku | Malayalam Digital Magazine";
+  const pageTitle = "About";
   const pageDescription =
-    "Discover E-Wakku, a Malayalam digital magazine founded in 2025 by people passionate about digital literacy.";
+    "Discover E-Wakku, a Malayalam digital magazine connecting Malayalam literature, thought, and digital literacy. Read our story, community, and editorial vision.";
 
   return {
     title: pageTitle,
     description: pageDescription,
+    alternates: {
+      canonical: "/about",
+    },
     openGraph: {
-      title: pageTitle,
+      title: `${pageTitle} | E-Wakku`,
       description: pageDescription,
+      url: "/about",
       images: coverUrl
         ? [
             {
@@ -51,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: pageTitle,
+      title: `${pageTitle} | E-Wakku`,
       description: pageDescription,
       images: coverUrl ? [coverUrl] : [],
     },

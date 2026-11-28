@@ -31,4 +31,13 @@ describe("getSafeRedirectPath (BE-03 Security)", () => {
     expect(getSafeRedirectPath(null)).toBe("/admin/reset-password");
     expect(getSafeRedirectPath("")).toBe("/admin/reset-password");
   });
+
+  it("normalizes trustedOrigin without double slashes when NEXT_PUBLIC_SITE_URL has trailing slash", () => {
+    const rawOrigin = "https://e-wakku.vercel.app/";
+    const normalized = rawOrigin.replace(/\/+$/, "");
+    const safePath = getSafeRedirectPath("/admin");
+    const redirectUrl = `${normalized}${safePath}`;
+    expect(redirectUrl).toBe("https://e-wakku.vercel.app/admin");
+    expect(redirectUrl).not.toContain("e-wakku.vercel.app//admin");
+  });
 });

@@ -61,6 +61,10 @@ const nextConfig: NextConfig = {
   // Remove X-Powered-By: Next.js header
   poweredByHeader: false,
 
+  // Fully disable streaming metadata so all meta tags (including description and Open Graph)
+  // are emitted directly into <head> for all clients and search engine crawlers
+  htmlLimitedBots: /.*/,
+
   images: {
     unoptimized: true,
     remotePatterns: [
