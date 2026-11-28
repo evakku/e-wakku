@@ -111,10 +111,13 @@ describe("Issue Creator Attribution & Protection (SEC-Attribution)", () => {
     mockAuthUserEmail = "author@e-wakku.com";
 
     mockStorageUpload.mockResolvedValue({ data: { path: "mock-path" }, error: null });
+    const valid1x1Png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "base64"
+    );
     mockStorageDownload.mockImplementation(async (bucket: string) => {
       if (bucket === "covers") {
-        const header = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
-        return { data: new Blob([header]), error: null };
+        return { data: new Blob([valid1x1Png]), error: null };
       } else {
         const header = new TextEncoder().encode("%PDF-1.7\nSample");
         return { data: new Blob([header]), error: null };

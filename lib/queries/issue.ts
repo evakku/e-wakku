@@ -16,6 +16,8 @@ export interface Issue {
   created_by?: string | null;
   /** Resolved human-readable display name of the creator. */
   created_by_name?: string | null;
+  /** Aggregated download count from issue_analytics */
+  downloads?: number;
 }
 
 const isUuid = (str: string) =>
@@ -29,9 +31,9 @@ const isUuid = (str: string) =>
 export async function getLatestIssue(): Promise<Issue | null> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
+  const { data: initialData, error } = await supabase
     .from("issues")
-    .select("*")
+    .select("*, issue_analytics(downloads)")
     .eq("is_draft", false)
     .order("year", { ascending: false })
     .order("month", { ascending: false })
@@ -41,12 +43,39 @@ export async function getLatestIssue(): Promise<Issue | null> {
     .limit(1)
     .maybeSingle();
 
+  let data = initialData;
+
   if (error) {
-    console.error("getLatestIssue database error:", error.message);
-    throw new Error(`Failed to load latest issue: ${error.message}`);
+    const fallback = await supabase
+      .from("issues")
+      .select("*")
+      .eq("is_draft", false)
+      .order("year", { ascending: false })
+      .order("month", { ascending: false })
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (fallback.error) {
+      console.error("getLatestIssue database error:", error.message);
+      throw new Error(`Failed to load latest issue: ${error.message}`);
+    }
+    data = fallback.data;
   }
 
-  return data ?? null;
+  if (!data) return null;
+
+  const raw = data as Record<string, unknown>;
+  const analytics = Array.isArray(raw.issue_analytics)
+    ? (raw.issue_analytics[0] as { downloads?: number } | undefined)
+    : (raw.issue_analytics as { downloads?: number } | undefined);
+
+  return {
+    ...(data as Issue),
+    downloads: Number(analytics?.downloads) || 0,
+  };
 }
 
 /**
@@ -64,7 +93,7 @@ export async function getPastIssues(
 
   let query = supabase
     .from("issues")
-    .select("*")
+    .select("*, issue_analytics(downloads)")
     .eq("is_draft", false)
     .order("year", { ascending: false })
     .order("month", { ascending: false })
@@ -83,14 +112,50 @@ export async function getPastIssues(
     query = query.limit(limit);
   }
 
-  const { data, error } = await query;
+  const { data: initialData, error } = await query;
+  let data = initialData;
 
   if (error) {
-    console.error("getPastIssues database error:", error.message);
-    throw new Error(`Failed to fetch published issues: ${error.message}`);
+    // Fallback without join if foreign key relation cannot be joined
+    let fallbackQuery = supabase
+      .from("issues")
+      .select("*")
+      .eq("is_draft", false)
+      .order("year", { ascending: false })
+      .order("month", { ascending: false })
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+
+    if (excludeId && isUuid(excludeId)) {
+      fallbackQuery = fallbackQuery.neq("id", excludeId);
+    }
+
+    if (offset !== undefined && offset > 0) {
+      const end = limit !== undefined ? offset + limit - 1 : offset + 49;
+      fallbackQuery = fallbackQuery.range(offset, end);
+    } else if (limit !== undefined) {
+      fallbackQuery = fallbackQuery.limit(limit);
+    }
+
+    const fallbackRes = await fallbackQuery;
+    if (fallbackRes.error) {
+      console.error("getPastIssues database error:", error.message);
+      throw new Error(`Failed to fetch published issues: ${error.message}`);
+    }
+    data = fallbackRes.data;
   }
 
-  return data ?? [];
+  return (data ?? []).map((row: Record<string, unknown>) => {
+    const analytics = Array.isArray(row.issue_analytics)
+      ? (row.issue_analytics[0] as { downloads?: number } | undefined)
+      : (row.issue_analytics as { downloads?: number } | undefined);
+
+    return {
+      ...(row as unknown as Issue),
+      downloads: Number(analytics?.downloads) || 0,
+    };
+  });
 }
 
 /**

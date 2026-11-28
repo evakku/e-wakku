@@ -10,6 +10,10 @@ import {
   validatePdfDocumentFile,
   detectCoverImageFormat,
 } from "@/lib/validation/file-upload";
+import {
+  processCoverImage,
+  generateCoverStoragePaths,
+} from "@/lib/utils/cover-optimizer";
 
 const issueSchema = z.object({
   title: z
@@ -150,6 +154,7 @@ export async function createIssue(
   let finalCoverUrl = parsed.data.coverUrl;
   let finalPdfUrl = parsed.data.pdfUrl;
   let coverPathToDelete: string | null = parsed.data.coverStoragePath || null;
+  let coverThumbPathToDelete: string | null = null;
   let pdfPathToDelete: string | null = parsed.data.pdfStoragePath || null;
 
   // Path A: Direct-to-Storage upload was used (client uploaded to covers and issue-pdfs)
@@ -219,8 +224,51 @@ export async function createIssue(
         await supabase.storage.from("issue-pdfs").remove([pdfPathToDelete]);
         return { error: "Please select a valid PDF file." };
       }
+
+      // 3. Both files validated! Convert and optimize cover to WebP (main: max 1600x2400 <= 350KB, thumb: max 640x960 <= 80KB)
+      const rawCoverBytes = Buffer.from(await coverBlob.arrayBuffer());
+      const processed = await processCoverImage(rawCoverBytes);
+
+      const { mainStoragePath, thumbStoragePath } = generateCoverStoragePaths(
+        parsed.data.title || coverPathToDelete
+      );
+
+      // Upload main WebP cover with 1-year immutable cache control
+      const { error: webpUploadErr } = await supabase.storage
+        .from("covers")
+        .upload(mainStoragePath, processed.main.buffer, {
+          contentType: "image/webp",
+          cacheControl: "public, max-age=31536000, immutable",
+          upsert: false,
+        });
+
+      if (webpUploadErr) {
+        await supabase.storage.from("covers").remove([coverPathToDelete]);
+        if (pdfPathToDelete) await supabase.storage.from("issue-pdfs").remove([pdfPathToDelete]);
+        return { error: `Optimized cover upload failed: ${webpUploadErr.message}` };
+      }
+
+      // Upload thumbnail WebP cover alongside main
+      await supabase.storage
+        .from("covers")
+        .upload(thumbStoragePath, processed.thumbnail.buffer, {
+          contentType: "image/webp",
+          cacheControl: "public, max-age=31536000, immutable",
+          upsert: false,
+        });
+
+      // Remove the uncompressed staging file uploaded by the client
+      await supabase.storage.from("covers").remove([coverPathToDelete]);
+
+      // Track newly created WebP storage objects for rollback if database insert fails
+      coverPathToDelete = mainStoragePath;
+      coverThumbPathToDelete = thumbStoragePath;
+
+      const { data: webpUrlData } = supabase.storage.from("covers").getPublicUrl(mainStoragePath);
+      finalCoverUrl = webpUrlData.publicUrl;
     } catch (err: unknown) {
       if (coverPathToDelete) await supabase.storage.from("covers").remove([coverPathToDelete]);
+      if (coverThumbPathToDelete) await supabase.storage.from("covers").remove([coverThumbPathToDelete]);
       if (pdfPathToDelete) await supabase.storage.from("issue-pdfs").remove([pdfPathToDelete]);
       const msg = err instanceof Error ? err.message : "File validation failed.";
       return { error: msg };
@@ -246,21 +294,41 @@ export async function createIssue(
       return { error: pdfValidation.error || "Invalid PDF document." };
     }
 
-    const safeCoverName = sanitizeStorageFileName(coverImage.name);
+    // Process and optimize cover image to WebP
+    const rawCoverBytes = Buffer.from(await coverImage.arrayBuffer());
+    const processed = await processCoverImage(rawCoverBytes);
+
+    const { mainStoragePath, thumbStoragePath } = generateCoverStoragePaths(
+      parsed.data.title || coverImage.name
+    );
     const safePdfName = sanitizeStorageFileName(pdfFile.name);
-    const coverPath = `${crypto.randomUUID()}-${safeCoverName}`;
     const pdfPath = `${crypto.randomUUID()}-${safePdfName}`;
 
-    // Upload cover image
-    const { error: coverErr } = await supabase.storage.from("covers").upload(coverPath, coverImage, {
-      contentType: coverImage.type || "image/png",
-      upsert: false,
-    });
+    // Upload optimized main WebP cover
+    const { error: coverErr } = await supabase.storage
+      .from("covers")
+      .upload(mainStoragePath, processed.main.buffer, {
+        contentType: "image/webp",
+        cacheControl: "public, max-age=31536000, immutable",
+        upsert: false,
+      });
+
     if (coverErr) {
       return { error: `Cover upload failed: ${coverErr.message}` };
     }
-    coverPathToDelete = coverPath;
-    const { data: coverUrlData } = supabase.storage.from("covers").getPublicUrl(coverPath);
+    coverPathToDelete = mainStoragePath;
+
+    // Upload optimized thumbnail WebP cover alongside main
+    await supabase.storage
+      .from("covers")
+      .upload(thumbStoragePath, processed.thumbnail.buffer, {
+        contentType: "image/webp",
+        cacheControl: "public, max-age=31536000, immutable",
+        upsert: false,
+      });
+    coverThumbPathToDelete = thumbStoragePath;
+
+    const { data: coverUrlData } = supabase.storage.from("covers").getPublicUrl(mainStoragePath);
     finalCoverUrl = coverUrlData.publicUrl;
 
     // Upload PDF
@@ -269,7 +337,7 @@ export async function createIssue(
       upsert: false,
     });
     if (pdfErr) {
-      await supabase.storage.from("covers").remove([coverPath]); // rollback cover
+      await supabase.storage.from("covers").remove([mainStoragePath, thumbStoragePath]); // rollback cover
       return { error: `PDF upload failed: ${pdfErr.message}` };
     }
     pdfPathToDelete = pdfPath;
@@ -299,6 +367,7 @@ export async function createIssue(
   if (insertErr) {
     // Rollback both uploads on database failure
     if (coverPathToDelete) await supabase.storage.from("covers").remove([coverPathToDelete]);
+    if (coverThumbPathToDelete) await supabase.storage.from("covers").remove([coverThumbPathToDelete]);
     if (pdfPathToDelete) await supabase.storage.from("issue-pdfs").remove([pdfPathToDelete]);
 
     // Handle race condition or unique constraint violation (PostgreSQL code 23505)

@@ -71,7 +71,7 @@ export default function FooterLinks({
             );
 
             return (
-              <motion.li key={link.href} variants={itemVariants} role="none">
+              <motion.li key={link.href} variants={itemVariants}>
                 {isExternal ? (
                   <a
                     href={link.href}
@@ -80,8 +80,8 @@ export default function FooterLinks({
                     className={[
                       "font-sans text-sm text-slate-500",
                       "transition-colors duration-300 ease-in-out",
-                      "hover:text-[#059669]",
-                      "outline-none focus-visible:ring-2 focus-visible:ring-[#059669]",
+                      "hover:text-[#047857]",
+                      "outline-none focus-visible:ring-2 focus-visible:ring-[#047857]",
                       "focus-visible:ring-offset-2 rounded-sm",
                     ].join(" ")}
                   >
@@ -93,8 +93,8 @@ export default function FooterLinks({
                     className={[
                       "font-sans text-sm text-slate-500",
                       "transition-colors duration-300 ease-in-out",
-                      "hover:text-[#059669]",
-                      "outline-none focus-visible:ring-2 focus-visible:ring-[#059669]",
+                      "hover:text-[#047857]",
+                      "outline-none focus-visible:ring-2 focus-visible:ring-[#047857]",
                       "focus-visible:ring-offset-2 rounded-sm",
                     ].join(" ")}
                   >

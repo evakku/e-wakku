@@ -19,6 +19,8 @@ export interface Issue {
     current: string;
   } | string;
   publishedDate: string;
+  year?: number;
+  downloads?: number;
 }
 
 export interface NewsletterSettings {

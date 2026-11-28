@@ -202,10 +202,15 @@ vi.mock("@/lib/supabase/auth", () => ({
   }),
 }));
 
+const valid1x1Png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64"
+);
+
 // Helper to construct a valid multipart form data with valid PDF and PNG magic bytes
 function createMockIssueFormData(overrides: Record<string, string> = {}) {
   const pdfBytes = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34]);
-  const coverBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const coverBytes = valid1x1Png;
 
   const formData = new FormData();
   formData.append("title", overrides.title || "Default Issue Title");
@@ -399,7 +404,7 @@ describe("Monthly Magazine Release Validation & Latest Issue Logic", () => {
       expect(res.error).toBe("An issue already exists for November 2026. Edit the existing issue instead.");
       // Verify rollback cleaned up the uploaded files
       expect(mockStorageRemove).toHaveBeenCalledWith(
-        expect.arrayContaining([expect.stringContaining("-cover.png")])
+        expect.arrayContaining([expect.stringMatching(/\.webp$/)])
       );
       expect(mockStorageRemove).toHaveBeenCalledWith(
         expect.arrayContaining([expect.stringContaining("-issue.pdf")])
