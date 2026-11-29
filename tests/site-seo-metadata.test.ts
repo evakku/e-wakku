@@ -5,6 +5,34 @@ vi.mock("next/font/google", () => ({
   Noto_Serif: () => ({ variable: "--font-heading" }),
 }));
 
+vi.mock("@/lib/supabase/config", () => ({
+  getSupabaseConfig: () => ({
+    url: "https://test.supabase.co",
+    anonKey: "test-anon-key",
+  }),
+}));
+
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          order: () =>
+            Promise.resolve({
+              data: [
+                {
+                  id: "test-uuid-1",
+                  published_at: "2026-08-01T00:00:00Z",
+                },
+              ],
+              error: null,
+            }),
+        }),
+      }),
+    }),
+  }),
+}));
+
 import { metadata as rootMetadata } from "@/app/layout";
 import { metadata as allIssuesMetadata } from "@/app/(public)/allIssues/page";
 import { metadata as privacyMetadata } from "@/app/(public)/privacy/page";
